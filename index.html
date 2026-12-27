@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Legal Prompt Framework Generator, a browser-based tool for creating structured legal AI meta prompts." />
+  <title>Legal Prompt Framework Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04070d;
+      --bg2: #09111d;
+      --panel: rgba(8, 15, 26, 0.78);
+      --panel2: rgba(255, 255, 255, 0.04);
+      --text: #eef6ff;
+      --soft: #bfccdc;
+      --muted: #8594a8;
+      --muted2: #68788d;
+      --border: rgba(201, 229, 255, 0.14);
+      --border2: rgba(201, 229, 255, 0.25);
+      --accent: #82f2ff;
+      --accent2: #8f9dff;
+      --warn: #ffe0a8;
+      --success: #b6f8df;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+      --glow: 0 0 36px rgba(130, 242, 255, 0.16);
+      --radius: 26px;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--text);
+      line-height: 1.55;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(130, 242, 255, 0.18), transparent 32rem),
+        radial-gradient(circle at 88% 8%, rgba(143, 157, 255, 0.18), transparent 30rem),
+        radial-gradient(circle at 50% 110%, rgba(199, 178, 255, 0.09), transparent 30rem),
+        linear-gradient(135deg, var(--bg) 0%, var(--bg2) 48%, #03060a 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.42;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+    }
+
+    a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(130, 242, 255, 0.35); }
+    a:hover { color: #d8fdff; border-bottom-color: rgba(216, 253, 255, 0.8); }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2 { letter-spacing: -0.03em; }
+    h1 { font-family: var(--serif); font-size: clamp(1.55rem, 3vw, 2.55rem); line-height: 1.02; max-width: 850px; }
+    h2 { font-family: var(--serif); font-size: clamp(1.22rem, 1.65vw, 1.65rem); line-height: 1.1; }
+    h3 { font-size: 0.98rem; line-height: 1.2; font-weight: 760; }
+    p { color: var(--soft); }
+    button, select, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    select, textarea {
+      width: 100%;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      outline: none;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)), rgba(3, 10, 18, .82);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -16px 40px rgba(0,0,0,.12);
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+      backdrop-filter: blur(16px);
+    }
+
+    select {
+      min-height: 52px;
+      padding: 0 48px 0 16px;
+      appearance: none;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+        linear-gradient(135deg, var(--accent) 50%, transparent 50%),
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      background-position: calc(100% - 23px) 23px, calc(100% - 16px) 23px, 0 0;
+      background-size: 7px 7px, 7px 7px, 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    select option { color: #071017; background: #eef7fb; }
+    textarea { padding: 16px; resize: vertical; }
+
+    select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(130, 242, 255, .72);
+      outline-offset: 3px;
+      border-color: rgba(130, 242, 255, .72);
+      box-shadow: 0 0 0 8px rgba(130, 242, 255, .1), var(--glow);
+    }
+
+    ::selection { color: #041018; background: var(--accent); }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .app-shell { width: min(100%, 1450px); margin: 0 auto; padding: 14px 18px 46px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(9, 16, 27, .72);
+      box-shadow: 0 14px 36px rgba(0,0,0,.22);
+      backdrop-filter: blur(22px);
+    }
+
+    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-symbol {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      border: 1px solid rgba(130, 242, 255, .28);
+      background:
+        radial-gradient(circle at 32% 24%, rgba(255,255,255,.5), transparent 32%),
+        radial-gradient(circle at 70% 80%, rgba(143,157,255,.22), transparent 45%),
+        linear-gradient(145deg, rgba(130,242,255,.24), rgba(143,157,255,.16));
+      box-shadow: var(--glow), inset 0 -10px 24px rgba(0,0,0,.14);
+    }
+
+    .brand-symbol::before { content: "§"; font-family: var(--serif); font-size: 1.25rem; color: #ebfbff; }
+    .brand-text { display: grid; min-width: 0; }
+    .brand-name { color: var(--text); font-weight: 780; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .system-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 7px 12px;
+      border: 1px solid rgba(130,242,255,.2);
+      border-radius: 999px;
+      color: #dbfeff;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), rgba(130,242,255,.08);
+      box-shadow: var(--glow);
+      font-size: .8rem;
+      font-weight: 720;
+      white-space: nowrap;
+    }
+
+    .system-chip::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 16px rgba(130,242,255,.85); }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)), rgba(8,14,23,.78);
+      backdrop-filter: blur(28px);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(130,242,255,.14), transparent 20rem),
+        radial-gradient(circle at 94% 40%, rgba(143,157,255,.14), transparent 18rem),
+        linear-gradient(180deg, rgba(255,255,255,.04), transparent 34%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border: 1px solid rgba(130,242,255,.22);
+      border-radius: 999px;
+      color: #c9fbff;
+      background: rgba(130,242,255,.08);
+      font-size: .68rem;
+      font-weight: 790;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      box-shadow: var(--glow);
+    }
+
+    .eyebrow::before { content: ""; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
+    .hero-copy { max-width: 920px; margin-top: 8px; color: var(--soft); font-size: .95rem; line-height: 1.5; }
+
+    .hero-visual { width: 118px; height: 118px; display: grid; place-items: center; }
+
+    .orb-core {
+      position: relative;
+      width: 102px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255,255,255,.85), transparent 16%),
+        radial-gradient(circle at 44% 40%, rgba(130,242,255,.48), transparent 26%),
+        radial-gradient(circle at 72% 68%, rgba(143,157,255,.42), transparent 28%),
+        radial-gradient(circle at 48% 50%, rgba(35,61,94,.58), rgba(9,16,28,.96) 72%);
+      border: 1px solid rgba(201,229,255,.22);
+      box-shadow: var(--shadow), 0 0 70px rgba(130,242,255,.18), 0 0 82px rgba(143,157,255,.12), inset 0 18px 40px rgba(255,255,255,.08), inset 0 -18px 34px rgba(0,0,0,.28);
+      overflow: hidden;
+      transform: rotate(-10deg);
+    }
+
+    .orb-core::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px solid rgba(201,229,255,.14); opacity: .8; }
+    .orb-core::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.16) 28%, transparent 42%), radial-gradient(circle at 70% 30%, rgba(255,255,255,.12), transparent 25%); mix-blend-mode: screen; opacity: .8; }
+
+    .workspace-grid { display: grid; grid-template-columns: minmax(330px, .94fr) minmax(0, 1.42fr); gap: 18px; align-items: start; margin-top: 14px; }
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(24px);
+      isolation: isolate;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at top left, rgba(130,242,255,.08), transparent 12rem), linear-gradient(90deg, rgba(130,242,255,.08), transparent 30%, rgba(143,157,255,.08)), linear-gradient(180deg, rgba(255,255,255,.045), transparent 24%);
+    }
+
+    .panel-inner { position: relative; z-index: 1; padding: 20px; }
+    .panel-stack { display: grid; gap: 16px; }
+    .panel-header { display: grid; gap: 6px; }
+    .panel-kicker { color: var(--accent); font-size: .7rem; font-weight: 790; letter-spacing: .12em; text-transform: uppercase; }
+    .panel-copy { color: var(--muted); font-size: .9rem; }
+
+    .field-group { display: grid; gap: 9px; }
+    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    label { color: #e7faff; font-size: .88rem; font-weight: 760; }
+    .field-hint { color: var(--muted2); font-size: .76rem; font-weight: 650; }
+    .inquiry-box { min-height: 310px; line-height: 1.6; }
+
+    .sample-control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)), rgba(255,255,255,.02);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    }
+
+    .sample-meta { display: grid; gap: 2px; min-width: 220px; }
+    .sample-label { color: var(--text); font-size: .86rem; font-weight: 760; }
+    .sample-note { color: var(--muted); font-size: .78rem; }
+    .sample-buttons, .button-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 12px 17px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.12) 30%, transparent 48%); transform: translateX(-120%); transition: transform .28s ease; pointer-events: none; }
+    .btn:hover::before { transform: translateX(120%); }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { color: #031118; background: linear-gradient(135deg, #d5feff 0%, var(--accent) 42%, #b9c1ff 100%); box-shadow: 0 18px 42px rgba(130,242,255,.18), 0 10px 30px rgba(143,157,255,.14), inset 0 1px 0 rgba(255,255,255,.55); }
+    .btn-secondary, .btn-small { color: var(--text); border-color: var(--border2); background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.035)), rgba(255,255,255,.03); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+    .btn-secondary:hover, .btn-small:hover { border-color: rgba(130,242,255,.42); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
+    .btn-small { min-height: 36px; padding: 7px 12px; border-radius: 12px; font-size: .8rem; }
+
+    .status { display: none; min-height: 44px; align-items: center; padding: 11px 13px; border: 1px solid transparent; border-radius: 13px; font-size: .9rem; font-weight: 680; }
+    .status.show { display: flex; }
+    .status.success { color: var(--success); border-color: rgba(73,232,171,.35); background: rgba(38,193,135,.12); }
+    .status.warn { color: var(--warn); border-color: rgba(255,213,128,.34); background: rgba(255,192,87,.12); }
+
+    .info-card { display: grid; gap: 8px; padding: 15px; border: 1px solid var(--border); border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.028)), rgba(255,255,255,.02); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .info-card p { color: var(--muted); font-size: .89rem; }
+
+    .output-switcher { display: grid; gap: 10px; margin-bottom: 14px; padding: 13px; border: 1px solid var(--border); border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.028)), rgba(255,255,255,.02); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .switcher-title { color: var(--text); font-size: .86rem; font-weight: 760; letter-spacing: -.01em; }
+    .framework-chip-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+    .framework-chip {
+      width: 100%;
+      min-height: 70px;
+      padding: 11px 11px 10px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)), rgba(255,255,255,.02);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .framework-chip:hover { transform: translateY(-1px); border-color: rgba(130,242,255,.38); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
+    .framework-chip.active { border-color: rgba(130,242,255,.58); background: linear-gradient(135deg, rgba(130,242,255,.16), rgba(143,157,255,.16)), rgba(255,255,255,.045); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow), 0 0 42px rgba(143,157,255,.14); }
+    .framework-chip-name { display: block; font-size: .8rem; font-weight: 780; line-height: 1.2; letter-spacing: -.01em; }
+    .framework-chip-short { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.3; }
+    .framework-chip.active .framework-chip-short { color: #dbe8f8; }
+
+    .output-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+    .selected-framework-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 410px; padding: 8px 11px; color: #d8fffb; border: 1px solid rgba(130,242,255,.22); border-radius: 999px; background: rgba(130,242,255,.08); font-size: .72rem; font-weight: 770; letter-spacing: .05em; text-transform: uppercase; box-shadow: var(--glow); }
+    .selected-framework-badge span { min-width: 0; overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0; text-transform: none; }
+
+    .prompt-box { min-height: 720px; color: #eafbff; border-color: rgba(130,242,255,.18); background: radial-gradient(circle at top left, rgba(130,242,255,.1), transparent 20rem), linear-gradient(180deg, rgba(4,13,18,.92), rgba(5,13,21,.9)); font-family: var(--mono); font-size: .91rem; line-height: 1.7; white-space: pre-wrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -30px 40px rgba(0,0,0,.14); }
+
+    .framework-zone { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 18px; margin-top: 18px; }
+    .framework-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+
+    .framework-btn {
+      position: relative;
+      width: 100%;
+      min-height: 152px;
+      overflow: hidden;
+      padding: 16px;
+      color: var(--text);
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      cursor: pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)), rgba(255,255,255,.02);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -24px 42px rgba(0,0,0,.1);
+      transition: transform .17s ease, border-color .17s ease, background .17s ease, box-shadow .17s ease;
+    }
+
+    .framework-btn::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top left, rgba(130,242,255,.16), transparent 10rem), linear-gradient(135deg, transparent, rgba(143,157,255,.12)); opacity: 0; transition: opacity .17s ease; pointer-events: none; }
+    .framework-btn:hover { transform: translateY(-2px); border-color: rgba(130,242,255,.38); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
+    .framework-btn:hover::before { opacity: 1; }
+    .framework-btn.active { border-color: rgba(130,242,255,.62); background: linear-gradient(135deg, rgba(130,242,255,.17), rgba(143,157,255,.18)), rgba(255,255,255,.05); box-shadow: var(--shadow), var(--glow), 0 0 42px rgba(143,157,255,.14); }
+    .framework-btn.active::before { opacity: 1; }
+    .framework-btn.active::after { content: ""; position: absolute; top: 14px; right: 14px; width: 10px; height: 10px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 18px rgba(130,242,255,.95); }
+    .framework-name { position: relative; z-index: 1; display: block; color: var(--text); font-size: .93rem; line-height: 1.24; font-weight: 800; letter-spacing: -.02em; }
+    .framework-desc { position: relative; z-index: 1; display: block; margin-top: 10px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+    .framework-btn.active .framework-desc { color: #d9ecfb; }
+
+    .selected-stack { display: grid; gap: 16px; }
+    .selected-title-block { display: grid; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid rgba(201,229,255,.12); }
+    .selected-title-block p { color: var(--muted); }
+    .section-label { margin-bottom: 9px; color: var(--accent); font-size: .72rem; font-weight: 820; letter-spacing: .12em; text-transform: uppercase; }
+    .pill-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; min-height: 32px; padding: 7px 10px; color: #d8fffb; border: 1px solid rgba(130,242,255,.18); border-radius: 999px; background: linear-gradient(180deg, rgba(130,242,255,.1), rgba(130,242,255,.05)), rgba(130,242,255,.04); font-size: .81rem; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+    .stack-list { display: grid; gap: 9px; }
+    .stack-item { position: relative; padding: 11px 13px 11px 34px; color: #d9e9ef; border: 1px solid var(--border); border-radius: 13px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025)), rgba(255,255,255,.02); font-size: .9rem; }
+    .stack-item::before { content: ""; position: absolute; top: 16px; left: 14px; width: 8px; height: 8px; border: 1px solid rgba(130,242,255,.85); border-radius: 50%; background: rgba(130,242,255,.18); box-shadow: 0 0 16px rgba(130,242,255,.32); }
+
+    .disclaimer-panel { margin-top: 18px; border: 1px solid rgba(255,213,128,.22); border-radius: 22px; background: linear-gradient(135deg, rgba(255,213,128,.08), rgba(255,255,255,.03)), rgba(9,15,23,.78); box-shadow: 0 14px 36px rgba(0,0,0,.22); backdrop-filter: blur(18px); }
+    .disclaimer-inner { padding: 16px 18px; }
+    .disclaimer-label { display: inline-flex; margin-bottom: 8px; padding: 5px 10px; color: var(--warn); border: 1px solid rgba(255,213,128,.28); border-radius: 999px; background: rgba(255,213,128,.08); font-size: .7rem; font-weight: 820; letter-spacing: .11em; text-transform: uppercase; }
+    .disclaimer-text { color: var(--soft); font-size: .88rem; }
+    .disclaimer-text strong { color: var(--text); }
+
+    @media (max-width: 1280px) {
+      .workspace-grid, .framework-zone { grid-template-columns: 1fr; }
+      .framework-grid, .framework-chip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .prompt-box { min-height: 620px; }
+    }
+
+    @media (max-width: 920px) {
+      .hero-content { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .framework-grid, .framework-chip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .output-header { display: grid; }
+      .selected-framework-badge { max-width: 100%; }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { padding: 12px 10px 34px; }
+      .topbar { align-items: flex-start; border-radius: 22px; }
+      .brand-sub { white-space: normal; }
+      .system-chip { display: none; }
+      .hero { padding: 14px 16px; border-radius: 24px; }
+      .panel { border-radius: 24px; }
+      .panel-inner { padding: 16px; }
+      .button-row, .sample-buttons { display: grid; grid-template-columns: 1fr; width: 100%; }
+      .btn, .btn-small { width: 100%; }
+      .field-label-row { display: grid; gap: 3px; }
+      .framework-grid, .framework-chip-grid { grid-template-columns: 1fr; }
+      .inquiry-box { min-height: 250px; }
+      .prompt-box { min-height: 520px; font-size: .86rem; }
+    }
+
+    @media (max-width: 440px) {
+      .brand-name { white-space: normal; }
+      .brand-symbol { width: 38px; height: 38px; }
+      h1 { font-size: clamp(1.45rem, 9vw, 2.1rem); }
+      .hero-copy { font-size: .9rem; }
+      .prompt-box { min-height: 470px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+  <!-- Google Analytics and WeekendBrewer Tag Manager -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('set', {allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname});
+  gtag('js', new Date());
+
+  gtag('config', 'G-WGZ6SVNRYK');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WGZ6SVNRYK"></script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5NKQW7RJ"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar" aria-label="Application header">
+      <div class="brand-lockup">
+        <div class="brand-symbol" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-name">Legal Prompt Framework Generator</div>
+          <div class="brand-sub">Browser-only legal AI prompt structuring tool</div>
+        </div>
+      </div>
+      <div class="system-chip" aria-label="Local browser operation">Standalone browser operation</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="pageTitle">
+        <div class="hero-content">
+          <div>
+            <div class="eyebrow">Legal AI Prompt Studio</div>
+            <h1 id="pageTitle">Build sharper legal prompts with framework-driven precision.</h1>
+            <p class="hero-copy">Start with the issue below, rotate through Florida business law samples, switch frameworks above the output, and generate a copy-ready meta prompt.</p>
+          </div>
+          <div class="hero-visual" aria-hidden="true"><div class="orb-core"></div></div>
+        </div>
+      </section>
+
+      <section class="workspace-grid" aria-label="Prompt generator workspace">
+        <section class="panel" aria-labelledby="inputHeading">
+          <div class="panel-inner panel-stack">
+            <div class="panel-header">
+              <div class="panel-kicker">Input first</div>
+              <h2 id="inputHeading">Start with the legal issue</h2>
+              <p class="panel-copy">A random Florida law sample loads on each refresh. Use it as-is, cycle to another one, or replace it with your own issue.</p>
+            </div>
+
+            <div class="button-row" aria-label="Generator actions">
+              <button id="generateBtn" class="btn btn-primary" type="button">Generate Prompt</button>
+              <button id="copyBtn" class="btn btn-secondary" type="button">Copy Output</button>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="inquiryInput">User inquiry</label>
+                <div class="field-hint">Output updates as you edit or switch frameworks</div>
+              </div>
+              <textarea id="inquiryInput" class="inquiry-box" placeholder="Describe the legal task, issue, drafting assignment, or research objective." aria-describedby="inquiryHint"></textarea>
+              <div id="inquiryHint" class="sr-only">Enter the legal issue or task that should be incorporated into the generated meta prompt.</div>
+            </div>
+
+            <div class="sample-control-row" aria-label="Sample inquiry controls">
+              <div class="sample-meta">
+                <div id="sampleLabel" class="sample-label">Sample inquiry</div>
+                <div class="sample-note">Randomized on refresh, or cycle manually.</div>
+              </div>
+              <div class="sample-buttons">
+                <button id="previousSampleBtn" class="btn btn-small" type="button">Previous Sample</button>
+                <button id="nextSampleBtn" class="btn btn-small" type="button">Next Sample</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="frameworkSelect">Framework</label>
+                <div class="field-hint">Dropdown, cards, and quick-switch buttons stay synchronized</div>
+              </div>
+              <select id="frameworkSelect" aria-describedby="frameworkSelectHint"></select>
+              <div id="frameworkSelectHint" class="sr-only">Choose the legal prompting framework to use for the generated meta prompt.</div>
+            </div>
+
+            <div id="copyStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+            <div class="info-card">
+              <h3>How the generator behaves</h3>
+              <p>The output updates immediately as you edit your inquiry, change samples, or select any of the ten frameworks. Generate Prompt refreshes the result manually. Your inquiry and generated prompt stay in your browser; analytics measure site usage, not prompt contents.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="outputHeading">
+          <div class="panel-inner">
+            <div class="output-switcher" aria-labelledby="quickSwitchHeading">
+              <div class="switcher-title" id="quickSwitchHeading">Quick framework switch</div>
+              <div id="outputFrameworkButtons" class="framework-chip-grid" aria-label="Quick framework switch buttons"></div>
+            </div>
+
+            <div class="output-header">
+              <div class="panel-header">
+                <div class="panel-kicker">Generated output</div>
+                <h2 id="outputHeading">Generated Meta Prompt</h2>
+                <p class="panel-copy">Copy-ready output always matches the selected framework and current inquiry.</p>
+              </div>
+              <div class="selected-framework-badge" aria-label="Selected framework">Selected: <span id="outputFrameworkName"></span></div>
+            </div>
+
+            <label for="promptOutput" class="sr-only">Generated meta prompt output</label>
+            <textarea id="promptOutput" class="prompt-box" readonly aria-describedby="outputHint"></textarea>
+            <div id="outputHint" class="sr-only">Generated copy-ready meta prompt. Use the Copy Output button to copy the entire output.</div>
+
+            <div class="info-card" style="margin-top: 16px;">
+              <h3>Embedded requirement</h3>
+              <p>Every metaprompt directs the downstream LLM to produce a copy-ready final prompt of no more than 5,000 characters (including spaces), then ask exactly three clarifying questions outside that limit.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="framework-zone" aria-labelledby="frameworkHeading">
+        <section class="panel" aria-labelledby="frameworkHeading">
+          <div class="panel-inner">
+            <div class="panel-header">
+              <div class="panel-kicker">Framework library</div>
+              <h2 id="frameworkHeading">Explore all 10 frameworks</h2>
+              <p class="panel-copy">Click a framework card or use the dropdown and quick-switch buttons above. All selectors remain synchronized.</p>
+            </div>
+            <div id="frameworkGrid" class="framework-grid" role="list" aria-label="Prompt framework cards"></div>
+          </div>
+        </section>
+
+        <aside class="panel" aria-labelledby="selectedTitle">
+          <div class="panel-inner selected-stack">
+            <div class="selected-title-block">
+              <div class="panel-kicker">Active framework</div>
+              <h2 id="selectedTitle"></h2>
+              <p id="selectedShort"></p>
+            </div>
+
+            <section aria-labelledby="selectedWhyLabel">
+              <div id="selectedWhyLabel" class="section-label">Brief explanation</div>
+              <p id="selectedWhy"></p>
+            </section>
+
+            <section aria-labelledby="selectedBestForLabel">
+              <div id="selectedBestForLabel" class="section-label">Best for</div>
+              <div id="selectedBestFor" class="pill-wrap"></div>
+            </section>
+
+            <section aria-labelledby="selectedStructureLabel">
+              <div id="selectedStructureLabel" class="section-label">Core structure</div>
+              <div id="selectedStructure" class="stack-list"></div>
+            </section>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="disclaimer-panel" aria-label="Disclaimer and attribution">
+      <div class="disclaimer-inner">
+        <div class="disclaimer-label">Disclaimer</div>
+        <p class="disclaimer-text">This tool and its contents are provided for <strong>educational purposes only</strong>. No representations or warranties of any kind, express or implied, are made regarding completeness, accuracy, reliability, suitability, or fitness for any particular purpose. Use of this page does not create an attorney-client relationship and does not constitute legal advice. Designed by <strong>Alex Dobrev, Esq.</strong> · <a href="https://www.lowndes-law.com/people/alexander-dobrev" target="_blank" rel="noopener noreferrer">Professional bio</a>.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const sampleInquiries = [
+      { label: 'Florida condominium covenant enforcement', text: 'Analyze whether a Florida condominium association may obtain injunctive relief to enforce a restrictive covenant without pleading irreparable harm, and provide a neutral assessment of any inter-district conflict.' },
+      { label: 'Florida commercial lease default', text: 'Prepare a Florida law analysis of a commercial landlord’s remedies after a tenant fails to pay rent and abandons the premises, including acceleration, mitigation, guarantor liability, notice requirements, and practical litigation considerations.' },
+      { label: 'Florida LLC deadlock', text: 'Analyze options under Florida law for resolving a deadlock between equal members of a closely held LLC, including judicial dissolution, buyout strategies, fiduciary duty claims, operating agreement provisions, and interim management protections.' },
+      { label: 'Florida noncompete enforcement', text: 'Evaluate enforceability of a Florida noncompete and nonsolicitation agreement against a former senior sales employee, including legitimate business interests, reasonableness of duration and geography, available injunctive relief, and potential defenses.' },
+      { label: 'Florida construction lien dispute', text: 'Analyze a Florida construction lien dispute involving a commercial project where the contractor recorded a claim of lien after alleged nonpayment, including notice to owner issues, lien timing, contractor licensing, lien foreclosure, and owner defenses.' },
+      { label: 'Florida real estate purchase agreement', text: 'Draft a legal issue checklist for negotiating a Florida commercial real estate purchase agreement, including due diligence, title and survey objections, zoning, environmental review, financing contingencies, closing deliverables, defaults, and post-closing obligations.' },
+      { label: 'Florida land use and zoning', text: 'Prepare a framework for evaluating a Florida land use and zoning approval strategy for a mixed-use redevelopment project, including comprehensive plan consistency, rezoning, variances, conditional uses, neighborhood opposition, concurrency, and appeal risk.' },
+      { label: 'Florida employment termination', text: 'Analyze Florida and federal law issues arising from termination of a managerial employee, including at-will employment, retaliation risk, wage payment, restrictive covenants, separation agreement terms, and preservation of company property and confidential information.' },
+      { label: 'Florida corporate governance dispute', text: 'Evaluate a Florida corporate governance dispute involving minority shareholder claims of oppression, improper distributions, denial of records access, and alleged breaches of fiduciary duty by officers and directors.' },
+      { label: 'Florida hospitality acquisition', text: 'Create a due diligence request list and risk analysis for acquisition of a Florida hotel business and underlying real estate, including licenses, franchise agreement, management agreement, employment matters, leases, title, survey, zoning, permits, and closing conditions.' }
+    ];
+
+    const frameworks = [
+      {
+        id: 'rtccf',
+        name: 'Role – Task – Context – Constraints – Format',
+        short: 'Best all-purpose legal prompting framework.',
+        bestFor: ['Research memos', 'Contract drafting', 'Client communications', 'Issue spotting'],
+        whyItWorks: 'It defines who the model should act as, what it must do, the factual and legal setting, the limits that apply, and the required output format. For legal work, this reduces ambiguity and improves reproducibility.',
+        structure: ['Role – define the legal persona or function', 'Task – specify the exact assignment', 'Context – provide facts, jurisdiction, audience, and objective', 'Constraints – set limits such as no invented authority, tone, length, and citation rules', 'Format – require the precise output structure'],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Role – Task – Context – Constraints – Format.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt that uses this exact structure:\n   - Role\n   - Task\n   - Context\n   - Constraints\n   - Format\n2. Optimize the prompt for legal work product quality, precision, completeness, and usability.\n3. Make the prompt robust enough for use with a general-purpose LLM.\n4. Where appropriate, include placeholders for jurisdiction, facts, source materials, audience, citation format, and desired output length.\n5. Build the prompt so the resulting LLM is instructed not to invent facts or authorities and to state uncertainty where applicable.\n6. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n7. The 3 clarifying questions must appear after the completed prompt, not before it.\n8. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: 'gcse',
+        name: 'Goal – Context – Source – Expectations',
+        short: 'Strong for document-grounded legal tasks.',
+        bestFor: ['Document review', 'File-based analysis', 'Email summarization', 'Deal and diligence work'],
+        whyItWorks: 'It forces the drafter to define the legal or business objective, factual setting, governing source materials, and output expectations. This is especially useful when the model must stay grounded in supplied materials.',
+        structure: ['Goal – define the business or legal objective', 'Context – provide the relevant setting and facts', 'Source – identify the documents, authorities, or materials the model should rely on', 'Expectations – define output scope, depth, tone, and formatting'],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Goal – Context – Source – Expectations.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt that uses this exact structure:\n   - Goal\n   - Context\n   - Source\n   - Expectations\n2. Optimize the prompt for legal work that depends on supplied materials, authorities, transcripts, emails, contracts, or case files.\n3. Include instructions that the target LLM should distinguish between information drawn from provided sources and any stated inference.\n4. Include guardrails against hallucinated facts, invented citations, and overstatement of authority.\n5. Where appropriate, include placeholders for governing jurisdiction, document set, missing materials, audience, and citation style.\n6. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n7. The 3 clarifying questions must appear after the completed prompt, not before it.\n8. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: 'irac',
+        name: 'IRAC / CRAC / CREAC',
+        short: 'Best for disciplined legal analysis and written reasoning.',
+        bestFor: ['Case analysis', 'Memos', 'Motion analysis', 'Appellate framing'],
+        whyItWorks: 'It mirrors traditional legal reasoning and written analysis by structuring the answer around the issue, rule, application, and conclusion, with optional emphasis on conclusion-first variants.',
+        structure: ['Issue or Conclusion – frame the legal question or answer first', 'Rule – identify the governing legal standards', 'Application – apply the law to the specific facts', 'Conclusion – state the likely result and caveats'],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using an IRAC-style legal analysis structure, with flexibility to use IRAC, CRAC, or CREAC where most appropriate.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt optimized for legal analysis using one of these structures as appropriate:\n   - IRAC\n   - CRAC\n   - CREAC\n2. The prompt should instruct the target LLM to identify the legal issue precisely, state the governing rules, apply them carefully to the facts, and deliver a reasoned conclusion.\n3. Require the target LLM to note uncertainty, competing authority, missing facts, and counterarguments where relevant.\n4. Include placeholders where appropriate for jurisdiction, procedural posture, factual record, standard of review, and source authorities.\n5. Include an instruction not to invent authority and to distinguish binding from persuasive sources.\n6. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n7. The 3 clarifying questions must appear after the completed prompt, not before it.\n8. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: 'fewshot',
+        name: 'Few-Shot / Example-Led Prompting',
+        short: 'Best when you need consistency with preferred legal style.',
+        bestFor: ['House style', 'Clause drafting', 'Partner-specific writing', 'Repeatable templates'],
+        whyItWorks: 'Examples materially improve consistency. This framework works well when the lawyer wants the model to follow a known pattern, precedent style, or established form of analysis or drafting.',
+        structure: ['Task framing – explain the desired work product', 'Example set – provide one or more examples of desired style or structure', 'Pattern extraction – instruct the model to follow the examples', 'New task – present the actual assignment'],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using a few-shot, example-led prompting structure.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt that uses a few-shot structure.\n2. The prompt should direct the target LLM to learn from one or more examples and then perform the new legal task in the same style, structure, and level of rigor.\n3. Include placeholders for sample exemplars, preferred writing style, citation format, jurisdiction, and any required drafting conventions.\n4. Include guardrails against inventing authority or deviating materially from the demonstrated pattern unless expressly instructed.\n5. Make the prompt suitable for legal drafting, summarization, analysis, clause generation, or issue spotting.\n6. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n7. The 3 clarifying questions must appear after the completed prompt, not before it.\n8. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: 'xml',
+        name: 'Tagged-Section / XML-Structured Prompting',
+        short: 'Best for long, reusable, modular legal prompts.',
+        bestFor: ['Custom GPT instructions', 'Workflow prompts', 'Complex multi-part tasks', 'Knowledge-based prompting'],
+        whyItWorks: 'Tagged sections create modularity and reduce ambiguity in complex prompts. This is useful for longer legal workflows, reusable internal templates, and prompts that need clear separation of facts, authorities, constraints, and outputs.',
+        structure: ['<role>...</role>', '<objective>...</objective>', '<facts>...</facts>', '<sources>...</sources>', '<constraints>...</constraints>', '<deliverable>...</deliverable>'],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using a tagged-section or XML-structured format.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt organized into clearly labeled tagged sections, such as:\n   <role>, <objective>, <facts>, <sources>, <constraints>, <deliverable>\n2. Optimize the structure for legal work requiring precision, modularity, and reuse.\n3. Include placeholders where appropriate for jurisdiction, audience, source materials, missing facts, output requirements, and citation rules.\n4. Include instructions that the target LLM must not invent facts or authorities and must identify assumptions explicitly.\n5. Make the prompt usable as a reusable legal meta-template.\n6. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n7. The 3 clarifying questions must appear after the completed prompt, not before it.\n8. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: "rise",
+        name: "Role – Input – Steps – Expectations",
+        short: "Best for ordered legal workflows and repeatable processes.",
+        bestFor: ["Closing checklists", "Due diligence", "Compliance reviews", "Document assembly"],
+        whyItWorks: "Separates inputs from the sequence of work and acceptance criteria, making complex assignments repeatable and auditable.",
+        structure: ["Role – specify the legal function", "Input – identify the facts, documents, and missing inputs", "Steps – sequence the work and decision points", "Expectations – define deliverables and validation criteria"],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Role – Input – Steps – Expectations.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt using these exact sections:\n   - Role – specify the legal function\n   - Input – identify the facts, documents, and missing inputs\n   - Steps – sequence the work and decision points\n   - Expectations – define deliverables and validation criteria\n2. Require an ordered workflow with dependencies, decision points, missing-input flags, and a final completeness check. Identify which steps require attorney judgment and which can produce a draft or checklist.\n3. Include task-specific placeholders for jurisdiction, dates, facts, source materials, audience, and deliverable requirements where needed.\n4. Require accuracy: do not invent facts or authorities; distinguish evidence, inference, assumptions, and unresolved questions.\n5. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n6. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: "react",
+        name: "Research – Evaluate – Apply – Cite – Test",
+        short: "Best for source-verified legal research.",
+        bestFor: ["Statutory interpretation", "Case law research", "Authority checking", "Research memoranda"],
+        whyItWorks: "Structures research around verified sources and competing interpretations before applying law to the facts.",
+        structure: ["Research – define jurisdiction, date, and source scope", "Evaluate – assess hierarchy, currency, and relevance", "Apply – connect authority to facts and counterarguments", "Cite – give verifiable citations and pinpoints", "Test – check for contrary authority and unsupported claims"],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Research – Evaluate – Apply – Cite – Test.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt using these exact sections:\n   - Research – define jurisdiction, date, and source scope\n   - Evaluate – assess hierarchy, currency, and relevance\n   - Apply – connect authority to facts and counterarguments\n   - Cite – give verifiable citations and pinpoints\n   - Test – check for contrary authority and unsupported claims\n2. Require primary authority where available, separate binding from persuasive authority, distinguish statutory text from interpretation, verify citations and subsequent history if access permits, and explicitly label unverified propositions. Never imply research was performed if source access is unavailable.\n3. Include task-specific placeholders for jurisdiction, dates, facts, source materials, audience, and deliverable requirements where needed.\n4. Require accuracy: do not invent facts or authorities; distinguish evidence, inference, assumptions, and unresolved questions.\n5. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n6. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: "raci",
+        name: "Requirements – Alternatives – Consequences – Implementation",
+        short: "Best for practical legal and business decisions.",
+        bestFor: ["Transaction structuring", "Negotiation strategy", "Remedies", "Risk management"],
+        whyItWorks: "Compares realistic alternatives using the same requirements, legal risks, and implementation criteria.",
+        structure: ["Requirements – identify objectives and nonnegotiables", "Alternatives – describe viable options including the status quo", "Consequences – compare legal, commercial, and timing risks", "Implementation – outline steps, approvals, and contingencies"],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Requirements – Alternatives – Consequences – Implementation.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt using these exact sections:\n   - Requirements – identify objectives and nonnegotiables\n   - Alternatives – describe viable options including the status quo\n   - Consequences – compare legal, commercial, and timing risks\n   - Implementation – outline steps, approvals, and contingencies\n2. Ask for a decision matrix with comparable criteria, tradeoffs, assumptions, risks, mitigations, and a conditional recommendation. Identify facts that would change the recommendation and distinguish legal requirements from business preferences.\n3. Include task-specific placeholders for jurisdiction, dates, facts, source materials, audience, and deliverable requirements where needed.\n4. Require accuracy: do not invent facts or authorities; distinguish evidence, inference, assumptions, and unresolved questions.\n5. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n6. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: "sotar",
+        name: "Scope – Obligations – Tests – Analysis – Remediation",
+        short: "Best for contract and regulatory compliance review.",
+        bestFor: ["Contract review", "Regulatory compliance", "Disclosure documents", "Audit and gap analysis"],
+        whyItWorks: "Creates an evidence-linked review that pairs each obligation with a test, finding, and corrective action.",
+        structure: ["Scope – delimit covered documents, law, and review date", "Obligations – identify applicable provisions and requirements", "Tests – define evidence needed to assess each requirement", "Analysis – assess compliance with citations and gaps", "Remediation – prioritize corrections and open issues"],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Scope – Obligations – Tests – Analysis – Remediation.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt using these exact sections:\n   - Scope – delimit covered documents, law, and review date\n   - Obligations – identify applicable provisions and requirements\n   - Tests – define evidence needed to assess each requirement\n   - Analysis – assess compliance with citations and gaps\n   - Remediation – prioritize corrections and open issues\n2. Require a traceable table of requirement, source or clause, evidence, finding, risk, and proposed remediation. Mark items compliant, noncompliant, or unable to determine; never equate absent evidence with compliance. Distinguish mandatory law from negotiated terms.\n3. Include task-specific placeholders for jurisdiction, dates, facts, source materials, audience, and deliverable requirements where needed.\n4. Require accuracy: do not invent facts or authorities; distinguish evidence, inference, assumptions, and unresolved questions.\n5. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n6. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      },
+      {
+        id: "critique",
+        name: "Draft – Critique – Revise – Verify",
+        short: "Best for adversarial review and quality control.",
+        bestFor: ["Motion drafting", "Brief review", "Contract redlining", "Client advice quality checks"],
+        whyItWorks: "Separates first-pass drafting from structured review and a final deliverable, exposing counterarguments and weaknesses without requiring hidden reasoning.",
+        structure: ["Draft – produce an initial work product", "Critique – identify weaknesses, omissions, and adverse arguments", "Revise – address material findings without silently changing facts", "Verify – check citations, consistency, scope, and deliverable"],
+        metaTemplate: (inquiry) => `You are an expert prompt architect for legal professionals.\n\nYour task is to generate a comprehensive, high-quality prompt using the following framework: Draft – Critique – Revise – Verify.\n\nUser inquiry:\n${inquiry || '[Insert user inquiry here]'}\n\nInstructions:\n1. Generate a complete prompt using these exact sections:\n   - Draft – produce an initial work product\n   - Critique – identify weaknesses, omissions, and adverse arguments\n   - Revise – address material findings without silently changing facts\n   - Verify – check citations, consistency, scope, and deliverable\n2. Require a final revised deliverable followed by a concise issue-and-resolution log identifying material changes, remaining uncertainties, and source checks. Evaluate the strongest reasonable counterarguments; do not invent facts, authority, or pretend checks were performed.\n3. Include task-specific placeholders for jurisdiction, dates, facts, source materials, audience, and deliverable requirements where needed.\n4. Require accuracy: do not invent facts or authorities; distinguish evidence, inference, assumptions, and unresolved questions.\n5. After generating the full prompt, provide exactly 3 targeted clarifying questions that would further refine the prompt.\n6. Output format:\n   A. Title of the prompt\n   B. Final prompt in a copy-ready block\n   C. Exactly 3 clarifying questions`
+      }
+    ];
+
+    const state = {
+      selectedFramework: 'rtccf',
+      sampleIndex: getInitialSampleIndex(),
+      inquiry: '',
+      generatedPrompt: ''
+    };
+
+    function getInitialSampleIndex() { return Math.floor(Math.random() * sampleInquiries.length); }
+    function getActiveFramework() { return frameworks.find((framework) => framework.id === state.selectedFramework) || frameworks[0]; }
+    function getActiveSample() { return sampleInquiries[state.sampleIndex] || sampleInquiries[0]; }
+    const lengthDirective = `Optimize the FINAL generated prompt (the copy-ready block in section B) to no more than 5,000 characters, including spaces and punctuation, not 5,000 tokens or words. Aim for 4,500–4,900 characters when the task requires detail; use fewer if sufficient. Preserve the selected framework's required sections, the substantive legal task, key facts or placeholders, source and citation safeguards, and output requirements. Remove redundancy and compress phrasing before omitting material requirements. Check the character count before returning the prompt and shorten it if necessary. Do not truncate mid-sentence. The separate title and exactly three clarifying questions are outside this limit.`;
+    function buildMetaPrompt() {
+      return getActiveFramework().metaTemplate((state.inquiry || '').trim()) + '\n\nCharacter-budget directive:\n' + lengthDirective;
+    }
+
+    function legacyCopy(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        const selection = document.getSelection();
+        const originalRange = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const success = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (originalRange && selection) {
+          selection.removeAllRanges();
+          selection.addRange(originalRange);
+        }
+        return success;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return { ok: true };
+        } catch (err) {}
+      }
+      return { ok: legacyCopy(text) };
+    }
+
+    function setStatus(type, message) {
+      const el = document.getElementById('copyStatus');
+      el.className = 'status show ' + type;
+      el.textContent = message;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateSampleLabel() {
+      const activeSample = getActiveSample();
+      document.getElementById('sampleLabel').textContent = 'Sample ' + (state.sampleIndex + 1) + ' of ' + sampleInquiries.length + ': ' + activeSample.label;
+    }
+
+    function applySample(index) {
+      state.sampleIndex = (index + sampleInquiries.length) % sampleInquiries.length;
+      state.inquiry = getActiveSample().text;
+      document.getElementById('inquiryInput').value = state.inquiry;
+      updateSampleLabel();
+      generatePrompt();
+      setStatus('success', 'Sample loaded and prompt updated.');
+    }
+
+    function renderPrimaryFrameworkButtons() {
+      const grid = document.getElementById('frameworkGrid');
+      grid.innerHTML = frameworks.map((framework) => `
+        <button class="framework-btn ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" role="listitem" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
+          <span class="framework-name">${escapeHtml(framework.name)}</span>
+          <span class="framework-desc">${escapeHtml(framework.short)}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.framework-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setFramework(btn.getAttribute('data-id')));
+      });
+    }
+
+    function renderOutputFrameworkButtons() {
+      const container = document.getElementById('outputFrameworkButtons');
+      container.innerHTML = frameworks.map((framework) => `
+        <button class="framework-chip ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
+          <span class="framework-chip-name">${escapeHtml(framework.name)}</span>
+          <span class="framework-chip-short">${escapeHtml(framework.short)}</span>
+        </button>
+      `).join('');
+      container.querySelectorAll('.framework-chip').forEach((btn) => {
+        btn.addEventListener('click', () => setFramework(btn.getAttribute('data-id')));
+      });
+    }
+
+    function setFramework(frameworkId) {
+      if (!frameworks.some(framework => framework.id === frameworkId)) return;
+      state.selectedFramework = frameworkId;
+      document.getElementById('frameworkSelect').value = state.selectedFramework;
+      renderPrimaryFrameworkButtons();
+      renderOutputFrameworkButtons();
+      renderSelectedFramework();
+      generatePrompt();
+    }
+
+    function renderFrameworkSelect() {
+      const select = document.getElementById('frameworkSelect');
+      select.innerHTML = frameworks.map((framework) => `<option value="${escapeHtml(framework.id)}">${escapeHtml(framework.name)}</option>`).join('');
+      select.value = state.selectedFramework;
+      select.onchange = (event) => setFramework(event.target.value);
+    }
+
+    function renderSelectedFramework() {
+      const active = getActiveFramework();
+      document.getElementById('selectedTitle').textContent = active.name;
+      document.getElementById('selectedShort').textContent = active.short;
+      document.getElementById('selectedWhy').textContent = active.whyItWorks;
+      document.getElementById('selectedBestFor').innerHTML = active.bestFor.map((item) => `<span class="pill">${escapeHtml(item)}</span>`).join('');
+      document.getElementById('selectedStructure').innerHTML = active.structure.map((item) => `<div class="stack-item">${escapeHtml(item)}</div>`).join('');
+    }
+
+    function renderOutput() {
+      document.getElementById('outputFrameworkName').textContent = getActiveFramework().name;
+      document.getElementById('promptOutput').value = state.generatedPrompt;
+    }
+
+    function generatePrompt(announce = true) {
+      state.inquiry = document.getElementById('inquiryInput').value;
+      state.generatedPrompt = buildMetaPrompt();
+      renderOutput();
+      if (announce) setStatus('success', 'Prompt generated below.');
+    }
+
+    function setupInputs() {
+      const inquiryInput = document.getElementById('inquiryInput');
+      state.inquiry = getActiveSample().text;
+      inquiryInput.value = state.inquiry;
+      inquiryInput.addEventListener('input', () => {
+        generatePrompt(false);
+        document.getElementById('copyStatus').className = 'status';
+      });
+      updateSampleLabel();
+    }
+
+    function setupActions() {
+      document.getElementById('generateBtn').addEventListener('click', generatePrompt);
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = document.getElementById('promptOutput').value;
+        if (!text.trim()) {
+          setStatus('warn', 'Generate a prompt before copying.');
+          return;
+        }
+        const result = await copyToClipboard(text);
+        if (result.ok) {
+          setStatus('success', 'Copied.');
+          return;
+        }
+        setStatus('warn', 'Copy failed. Please copy the output manually.');
+      });
+      document.getElementById('previousSampleBtn').addEventListener('click', () => applySample(state.sampleIndex - 1));
+      document.getElementById('nextSampleBtn').addEventListener('click', () => applySample(state.sampleIndex + 1));
+    }
+
+    function init() {
+      renderFrameworkSelect();
+      renderPrimaryFrameworkButtons();
+      renderOutputFrameworkButtons();
+      renderSelectedFramework();
+      setupInputs();
+      setupActions();
+      state.generatedPrompt = buildMetaPrompt();
+      renderOutput();
+    }
+
+    init();
+  </script>
+</body>
+</html>
