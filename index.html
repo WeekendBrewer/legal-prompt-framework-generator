@@ -7,443 +7,17 @@
   <meta name="description" content="Legal Prompt Framework Generator, a browser-based tool for creating structured legal AI meta prompts." />
   <title>Legal Prompt Framework Generator</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #04070d;
-      --bg2: #09111d;
-      --panel: rgba(8, 15, 26, 0.78);
-      --panel2: rgba(255, 255, 255, 0.04);
-      --text: #eef6ff;
-      --soft: #bfccdc;
-      --muted: #8594a8;
-      --muted2: #68788d;
-      --border: rgba(201, 229, 255, 0.14);
-      --border2: rgba(201, 229, 255, 0.25);
-      --accent: #82f2ff;
-      --accent2: #8f9dff;
-      --warn: #ffe0a8;
-      --success: #b6f8df;
-      --shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
-      --glow: 0 0 36px rgba(130, 242, 255, 0.16);
-      --radius: 26px;
-      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-      --serif: Georgia, "Times New Roman", Times, serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-    }
+:root{color-scheme:light;--bg:#f4f3ee;--ink:#182b39;--text:#253645;--soft:#465a63;--muted:#63727b;--line:#dce2df;--navy:#102e3e;--green:#146453;--green-light:#e3f1e9;--gold:#d6ac62;--paper:#fff;--shadow:0 10px 36px #1b35400c;--sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;min-width:320px}body{margin:0;background:radial-gradient(ellipse at 8% 0%,#e5ece5 0%,transparent 40%),var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.55}h1,h2,h3,p{margin:0}h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.035em}h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.02}h2{font-size:1.5rem;line-height:1.2}h3{font-size:.92rem}p{color:var(--soft)}button,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #d3a650;outline-offset:3px}a{color:var(--green);text-underline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app-shell{max-width:1380px;margin:auto;padding:20px 28px 40px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.brand-lockup{display:flex;align-items:center;gap:12px;min-width:0}.brand-symbol{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--navy);box-shadow:0 4px 12px #102e3e1a;flex:none}.brand-symbol::before{content:'§';font-family:var(--serif);font-size:1.75rem;color:#f1d49d}.brand-name{font-weight:780;color:var(--ink);letter-spacing:-.025em}.brand-sub{font-size:.77rem;color:var(--muted)}.system-chip{font-size:.75rem;font-weight:650;color:var(--green);display:flex;align-items:center;gap:7px;white-space:nowrap}.system-chip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green)}
+.hero{background:linear-gradient(110deg,#102e3e,#1f4851);border:1px solid #123745;border-radius:24px;color:#fff;overflow:hidden;box-shadow:0 12px 30px #102e3e15}.hero-content{display:grid;grid-template-columns:minmax(0,1fr) 250px;align-items:center;gap:22px;padding:26px 32px}.eyebrow,.panel-kicker,.section-label{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:760;color:var(--green)}.eyebrow{color:#f1d49d;margin-bottom:9px}.hero-copy{color:#d5e3e3;font-size:.94rem;max-width:680px;margin-top:11px}.hero-visual{height:132px;display:flex;align-items:center;justify-content:center}.hero-visual svg{width:100%;height:100%}.hero-steps{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px;color:#e8f0ed;font-size:.75rem;font-weight:650}.hero-steps span{display:inline-flex;align-items:center;gap:5px}.hero-steps b{display:grid;place-items:center;width:22px;height:22px;border:1px solid #dbba7d88;border-radius:50%;color:#f1d49d;font-weight:700}
+.workspace-grid{display:grid;grid-template-columns:minmax(0,.91fr) minmax(0,1.22fr);gap:18px;align-items:start;margin-top:18px}.panel{border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);min-width:0}.panel-inner{padding:22px}.panel-stack{display:grid;gap:16px}.panel-header{display:grid;gap:5px}.panel-copy{font-size:.88rem;color:var(--muted)}.field-group{display:grid;gap:8px;min-width:0}.field-label-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}label{font-weight:720;font-size:.86rem;color:var(--ink)}.field-hint{font-size:.73rem;color:var(--muted)}textarea,select{width:100%;min-width:0;border:1px solid #ccd8d4;background:#fbfcfa;border-radius:12px;color:var(--ink);padding:12px 13px}select{height:46px;font-size:.88rem;font-weight:650}textarea{resize:vertical;line-height:1.6}.inquiry-box{min-height:166px}.sample-control-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);background:#f7f8f5;border-radius:12px}.sample-label{font-weight:700;font-size:.8rem;line-height:1.35}.sample-note{font-size:.73rem;color:var(--muted);margin-top:3px}.sample-buttons,.button-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid transparent;border-radius:11px;font-weight:750;padding:11px 15px;transition:background .15s,transform .15s;line-height:1.2}.btn svg{width:18px;height:18px;flex:none}.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 10px #14645322}.btn-primary:hover{background:#0f5346}.btn-secondary,.btn-small{background:white;border-color:#cbd8d2;color:var(--green)}.btn-secondary:hover,.btn-small:hover{background:#edf5ef;border-color:var(--green)}.btn-small{font-size:.75rem;min-height:36px;padding:8px 10px}.button-row .btn-primary{flex:1}.button-row .btn-secondary{flex:none}.info-card{padding:13px 14px;background:#f7f8f4;border:1px solid var(--line);border-radius:12px;display:grid;gap:5px}.info-card p{font-size:.79rem;color:var(--muted)}.output-switcher{display:grid;gap:8px}.switcher-title{font-weight:700;font-size:.8rem}.framework-chip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.framework-chip{border:1px solid #d9e2dd;background:#fff;border-radius:9px;min-height:39px;text-align:left;padding:8px 9px;color:var(--text);display:flex;align-items:center;gap:7px;position:relative}.framework-chip::before{content:'';height:10px;width:10px;border:1px solid #aebfba;border-radius:50%;flex:none}.framework-chip:hover{background:#f1f6f1}.framework-chip.active{border-color:#4f907b;background:var(--green-light);color:#164b3c}.framework-chip.active::before{border:3px solid var(--green);background:#fff}.framework-chip-name{font-size:.76rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.framework-chip-short{display:none}
+.output-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.output-header .panel-header{flex:1;min-width:160px}.selected-framework-badge{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:.75rem;color:var(--green);font-weight:750;padding:9px 12px;background:var(--green-light);border-radius:10px;line-height:1.4;margin-bottom:10px}.selected-framework-badge span{color:#214a3e;font-weight:650}.output-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);padding:8px 0}.ready-indicator{display:flex;align-items:center;gap:6px;color:var(--green);font-weight:700}.ready-indicator::before{content:'✓';border-radius:50%;background:var(--green-light);width:19px;height:19px;display:grid;place-items:center}.prompt-box{min-height:560px;height:clamp(500px,60vh,720px);background:#f9faf8;border-color:#dce4de;color:#273a44;font-family:var(--mono);font-size:.85rem;line-height:1.68;white-space:pre-wrap;scroll-margin-top:10px}.prompt-box:focus{outline:2px solid #7ca893}.status{display:flex;gap:8px;align-items:center;min-height:36px;font-size:.78rem;font-weight:650;color:var(--muted);margin-top:5px}.status.success{color:var(--green)}.status.warn{color:#9a4f14}.status.success::before{content:'✓';font-weight:850}.status.warn::before{content:'!';font-weight:850}.toast{position:fixed;bottom:24px;right:24px;display:flex;align-items:center;gap:12px;max-width:min(430px,calc(100vw - 32px));padding:13px 17px;background:var(--navy);color:#fff;border-radius:14px;border:1px solid #365461;box-shadow:0 10px 34px #102e3e38;z-index:50;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .18s,transform .18s}.toast.show{opacity:1;transform:translateY(0)}.toast-icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none;background:#d9f0e4;color:var(--green)}.toast.warn .toast-icon{background:#ffe6c7;color:#94520b}.toast strong{font-size:.88rem;display:block}.toast small{color:#d3e0df;font-size:.76rem;display:block}.btn.copied{background:#e3f1e9;color:var(--green);border-color:#81ad99}
+.framework-zone{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:18px;margin-top:18px}.framework-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.framework-btn{position:relative;text-align:left;min-height:105px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafbf9;color:var(--ink)}.framework-btn:hover{background:#f1f6f1;border-color:#82ad9e}.framework-btn.active{background:var(--green-light);border-color:#5c9a81;box-shadow:inset 3px 0 var(--green)}.framework-name{font-size:.86rem;font-weight:740;line-height:1.35;display:block;overflow-wrap:anywhere}.framework-desc{font-size:.76rem;line-height:1.45;color:var(--muted);margin-top:5px;display:block}.selected-stack{display:grid;gap:14px}.selected-title-block{padding-bottom:14px;border-bottom:1px solid var(--line);display:grid;gap:6px}.selected-title-block p,#selectedWhy{font-size:.86rem;color:var(--soft)}.section-label{margin-bottom:7px}.pill-wrap{display:flex;flex-wrap:wrap;gap:6px}.pill{background:#eff4ef;border:1px solid #dbe6dc;color:#295e4e;border-radius:99px;padding:5px 9px;font-size:.75rem;font-weight:650}.stack-list{display:grid;gap:6px}.stack-item{border:1px solid var(--line);border-radius:9px;background:#f7f8f5;padding:9px 11px;font-size:.81rem;color:var(--soft)}.stack-item::before{content:'•';color:var(--green);font-weight:900;margin-right:7px}.disclaimer-panel{margin-top:18px;border-top:1px solid #cbd6ce;padding:16px 3px}.disclaimer-label{font-size:.71rem;text-transform:uppercase;font-weight:750;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}.disclaimer-text{font-size:.76rem;color:var(--muted);max-width:1100px}.disclaimer-text strong{color:var(--soft)}
+@media(max-width:900px){.workspace-grid,.framework-zone{grid-template-columns:1fr}.hero-content{grid-template-columns:minmax(0,1fr) 150px}.prompt-box{height:520px;min-height:360px}}@media(max-width:600px){.app-shell{padding:14px 12px 25px}.topbar{margin-bottom:12px}.brand-name{font-size:.91rem;line-height:1.2}.brand-sub{font-size:.7rem}.brand-symbol{width:40px;height:40px}.system-chip{display:none}.hero{border-radius:17px}.hero-content{display:block;padding:21px 18px}.hero-visual{display:none}.hero-copy{font-size:.83rem}.hero-steps{gap:7px;font-size:.69rem;margin-top:12px}.hero-steps b{width:19px;height:19px}.panel{border-radius:15px}.panel-inner{padding:15px}.workspace-grid,.framework-zone{gap:12px;margin-top:12px}.framework-chip{min-height:43px}.framework-chip-name{font-size:.75rem}.inquiry-box{font-size:16px;min-height:164px}.prompt-box{height:450px;font-size:.81rem}.btn{min-height:44px}.framework-grid{gap:7px}.framework-btn{padding:10px;min-height:110px}.framework-name{font-size:.8rem}.framework-desc{font-size:.72rem}.output-header .btn{width:100%}.toast{bottom:14px;right:14px;left:14px;max-width:none}.sample-buttons{width:100%}.sample-buttons button{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
-    * { box-sizing: border-box; }
-
-    html { min-width: 320px; scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: var(--sans);
-      color: var(--text);
-      line-height: 1.55;
-      background:
-        radial-gradient(circle at 10% -10%, rgba(130, 242, 255, 0.18), transparent 32rem),
-        radial-gradient(circle at 88% 8%, rgba(143, 157, 255, 0.18), transparent 30rem),
-        radial-gradient(circle at 50% 110%, rgba(199, 178, 255, 0.09), transparent 30rem),
-        linear-gradient(135deg, var(--bg) 0%, var(--bg2) 48%, #03060a 100%);
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 60px 60px;
-      opacity: 0.42;
-      mask-image: radial-gradient(circle at center, black, transparent 78%);
-    }
-
-    a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(130, 242, 255, 0.35); }
-    a:hover { color: #d8fdff; border-bottom-color: rgba(216, 253, 255, 0.8); }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2 { letter-spacing: -0.03em; }
-    h1 { font-family: var(--serif); font-size: clamp(1.55rem, 3vw, 2.55rem); line-height: 1.02; max-width: 850px; }
-    h2 { font-family: var(--serif); font-size: clamp(1.22rem, 1.65vw, 1.65rem); line-height: 1.1; }
-    h3 { font-size: 0.98rem; line-height: 1.2; font-weight: 760; }
-    p { color: var(--soft); }
-    button, select, textarea { font: inherit; }
-    button { -webkit-tap-highlight-color: transparent; }
-
-    select, textarea {
-      width: 100%;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      outline: none;
-      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03)), rgba(3, 10, 18, .82);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 -16px 40px rgba(0,0,0,.12);
-      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
-      backdrop-filter: blur(16px);
-    }
-
-    select {
-      min-height: 52px;
-      padding: 0 48px 0 16px;
-      appearance: none;
-      background-image:
-        linear-gradient(45deg, transparent 50%, var(--accent) 50%),
-        linear-gradient(135deg, var(--accent) 50%, transparent 50%),
-        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
-      background-position: calc(100% - 23px) 23px, calc(100% - 16px) 23px, 0 0;
-      background-size: 7px 7px, 7px 7px, 100% 100%;
-      background-repeat: no-repeat;
-    }
-
-    select option { color: #071017; background: #eef7fb; }
-    textarea { padding: 16px; resize: vertical; }
-
-    select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-      outline: 3px solid rgba(130, 242, 255, .72);
-      outline-offset: 3px;
-      border-color: rgba(130, 242, 255, .72);
-      box-shadow: 0 0 0 8px rgba(130, 242, 255, .1), var(--glow);
-    }
-
-    ::selection { color: #041018; background: var(--accent); }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      clip-path: inset(50%);
-    }
-
-    .app-shell { width: min(100%, 1450px); margin: 0 auto; padding: 14px 18px 46px; }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(9, 16, 27, .72);
-      box-shadow: 0 14px 36px rgba(0,0,0,.22);
-      backdrop-filter: blur(22px);
-    }
-
-    .brand-lockup { display: flex; align-items: center; gap: 10px; min-width: 0; }
-
-    .brand-symbol {
-      display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      border: 1px solid rgba(130, 242, 255, .28);
-      background:
-        radial-gradient(circle at 32% 24%, rgba(255,255,255,.5), transparent 32%),
-        radial-gradient(circle at 70% 80%, rgba(143,157,255,.22), transparent 45%),
-        linear-gradient(145deg, rgba(130,242,255,.24), rgba(143,157,255,.16));
-      box-shadow: var(--glow), inset 0 -10px 24px rgba(0,0,0,.14);
-    }
-
-    .brand-symbol::before { content: "§"; font-family: var(--serif); font-size: 1.25rem; color: #ebfbff; }
-    .brand-text { display: grid; min-width: 0; }
-    .brand-name { color: var(--text); font-weight: 780; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .system-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 36px;
-      padding: 7px 12px;
-      border: 1px solid rgba(130,242,255,.2);
-      border-radius: 999px;
-      color: #dbfeff;
-      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), rgba(130,242,255,.08);
-      box-shadow: var(--glow);
-      font-size: .8rem;
-      font-weight: 720;
-      white-space: nowrap;
-    }
-
-    .system-chip::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 16px rgba(130,242,255,.85); }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 16px 20px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)), rgba(8,14,23,.78);
-      backdrop-filter: blur(28px);
-      box-shadow: var(--shadow);
-      isolation: isolate;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 20% 0%, rgba(130,242,255,.14), transparent 20rem),
-        radial-gradient(circle at 94% 40%, rgba(143,157,255,.14), transparent 18rem),
-        linear-gradient(180deg, rgba(255,255,255,.04), transparent 34%);
-      pointer-events: none;
-    }
-
-    .hero-content { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 8px;
-      padding: 6px 10px;
-      border: 1px solid rgba(130,242,255,.22);
-      border-radius: 999px;
-      color: #c9fbff;
-      background: rgba(130,242,255,.08);
-      font-size: .68rem;
-      font-weight: 790;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      box-shadow: var(--glow);
-    }
-
-    .eyebrow::before { content: ""; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--accent)); }
-    .hero-copy { max-width: 920px; margin-top: 8px; color: var(--soft); font-size: .95rem; line-height: 1.5; }
-
-    .hero-visual { width: 118px; height: 118px; display: grid; place-items: center; }
-
-    .orb-core {
-      position: relative;
-      width: 102px;
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 28%, rgba(255,255,255,.85), transparent 16%),
-        radial-gradient(circle at 44% 40%, rgba(130,242,255,.48), transparent 26%),
-        radial-gradient(circle at 72% 68%, rgba(143,157,255,.42), transparent 28%),
-        radial-gradient(circle at 48% 50%, rgba(35,61,94,.58), rgba(9,16,28,.96) 72%);
-      border: 1px solid rgba(201,229,255,.22);
-      box-shadow: var(--shadow), 0 0 70px rgba(130,242,255,.18), 0 0 82px rgba(143,157,255,.12), inset 0 18px 40px rgba(255,255,255,.08), inset 0 -18px 34px rgba(0,0,0,.28);
-      overflow: hidden;
-      transform: rotate(-10deg);
-    }
-
-    .orb-core::before { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1px solid rgba(201,229,255,.14); opacity: .8; }
-    .orb-core::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.16) 28%, transparent 42%), radial-gradient(circle at 70% 30%, rgba(255,255,255,.12), transparent 25%); mix-blend-mode: screen; opacity: .8; }
-
-    .workspace-grid { display: grid; grid-template-columns: minmax(330px, .94fr) minmax(0, 1.42fr); gap: 18px; align-items: start; margin-top: 14px; }
-    .panel {
-      position: relative;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.03)), var(--panel);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(24px);
-      isolation: isolate;
-    }
-
-    .panel::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at top left, rgba(130,242,255,.08), transparent 12rem), linear-gradient(90deg, rgba(130,242,255,.08), transparent 30%, rgba(143,157,255,.08)), linear-gradient(180deg, rgba(255,255,255,.045), transparent 24%);
-    }
-
-    .panel-inner { position: relative; z-index: 1; padding: 20px; }
-    .panel-stack { display: grid; gap: 16px; }
-    .panel-header { display: grid; gap: 6px; }
-    .panel-kicker { color: var(--accent); font-size: .7rem; font-weight: 790; letter-spacing: .12em; text-transform: uppercase; }
-    .panel-copy { color: var(--muted); font-size: .9rem; }
-
-    .field-group { display: grid; gap: 9px; }
-    .field-label-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    label { color: #e7faff; font-size: .88rem; font-weight: 760; }
-    .field-hint { color: var(--muted2); font-size: .76rem; font-weight: 650; }
-    .inquiry-box { min-height: 310px; line-height: 1.6; }
-
-    .sample-control-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)), rgba(255,255,255,.02);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
-    }
-
-    .sample-meta { display: grid; gap: 2px; min-width: 220px; }
-    .sample-label { color: var(--text); font-size: .86rem; font-weight: 760; }
-    .sample-note { color: var(--muted); font-size: .78rem; }
-    .sample-buttons, .button-row { display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 48px;
-      padding: 12px 17px;
-      border: 1px solid transparent;
-      border-radius: 15px;
-      cursor: pointer;
-      font-weight: 800;
-      letter-spacing: -.01em;
-      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,.12) 30%, transparent 48%); transform: translateX(-120%); transition: transform .28s ease; pointer-events: none; }
-    .btn:hover::before { transform: translateX(120%); }
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
-    .btn-primary { color: #031118; background: linear-gradient(135deg, #d5feff 0%, var(--accent) 42%, #b9c1ff 100%); box-shadow: 0 18px 42px rgba(130,242,255,.18), 0 10px 30px rgba(143,157,255,.14), inset 0 1px 0 rgba(255,255,255,.55); }
-    .btn-secondary, .btn-small { color: var(--text); border-color: var(--border2); background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.035)), rgba(255,255,255,.03); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
-    .btn-secondary:hover, .btn-small:hover { border-color: rgba(130,242,255,.42); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
-    .btn-small { min-height: 36px; padding: 7px 12px; border-radius: 12px; font-size: .8rem; }
-
-    .status { display: none; min-height: 44px; align-items: center; padding: 11px 13px; border: 1px solid transparent; border-radius: 13px; font-size: .9rem; font-weight: 680; }
-    .status.show { display: flex; }
-    .status.success { color: var(--success); border-color: rgba(73,232,171,.35); background: rgba(38,193,135,.12); }
-    .status.warn { color: var(--warn); border-color: rgba(255,213,128,.34); background: rgba(255,192,87,.12); }
-
-    .info-card { display: grid; gap: 8px; padding: 15px; border: 1px solid var(--border); border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.028)), rgba(255,255,255,.02); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-    .info-card p { color: var(--muted); font-size: .89rem; }
-
-    .output-switcher { display: grid; gap: 10px; margin-bottom: 14px; padding: 13px; border: 1px solid var(--border); border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.028)), rgba(255,255,255,.02); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-    .switcher-title { color: var(--text); font-size: .86rem; font-weight: 760; letter-spacing: -.01em; }
-    .framework-chip-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-
-    .framework-chip {
-      width: 100%;
-      min-height: 70px;
-      padding: 11px 11px 10px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)), rgba(255,255,255,.02);
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-    }
-
-    .framework-chip:hover { transform: translateY(-1px); border-color: rgba(130,242,255,.38); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
-    .framework-chip.active { border-color: rgba(130,242,255,.58); background: linear-gradient(135deg, rgba(130,242,255,.16), rgba(143,157,255,.16)), rgba(255,255,255,.045); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow), 0 0 42px rgba(143,157,255,.14); }
-    .framework-chip-name { display: block; font-size: .8rem; font-weight: 780; line-height: 1.2; letter-spacing: -.01em; }
-    .framework-chip-short { display: block; margin-top: 5px; color: var(--muted); font-size: .72rem; line-height: 1.3; }
-    .framework-chip.active .framework-chip-short { color: #dbe8f8; }
-
-    .output-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
-    .selected-framework-badge { display: inline-flex; align-items: center; gap: 8px; max-width: 410px; padding: 8px 11px; color: #d8fffb; border: 1px solid rgba(130,242,255,.22); border-radius: 999px; background: rgba(130,242,255,.08); font-size: .72rem; font-weight: 770; letter-spacing: .05em; text-transform: uppercase; box-shadow: var(--glow); }
-    .selected-framework-badge span { min-width: 0; overflow: hidden; color: var(--text); text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0; text-transform: none; }
-
-    .prompt-box { min-height: 720px; color: #eafbff; border-color: rgba(130,242,255,.18); background: radial-gradient(circle at top left, rgba(130,242,255,.1), transparent 20rem), linear-gradient(180deg, rgba(4,13,18,.92), rgba(5,13,21,.9)); font-family: var(--mono); font-size: .91rem; line-height: 1.7; white-space: pre-wrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 -30px 40px rgba(0,0,0,.14); }
-
-    .framework-zone { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr); gap: 18px; margin-top: 18px; }
-    .framework-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-
-    .framework-btn {
-      position: relative;
-      width: 100%;
-      min-height: 152px;
-      overflow: hidden;
-      padding: 16px;
-      color: var(--text);
-      text-align: left;
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      cursor: pointer;
-      background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03)), rgba(255,255,255,.02);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -24px 42px rgba(0,0,0,.1);
-      transition: transform .17s ease, border-color .17s ease, background .17s ease, box-shadow .17s ease;
-    }
-
-    .framework-btn::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at top left, rgba(130,242,255,.16), transparent 10rem), linear-gradient(135deg, transparent, rgba(143,157,255,.12)); opacity: 0; transition: opacity .17s ease; pointer-events: none; }
-    .framework-btn:hover { transform: translateY(-2px); border-color: rgba(130,242,255,.38); box-shadow: 0 14px 36px rgba(0,0,0,.22), var(--glow); }
-    .framework-btn:hover::before { opacity: 1; }
-    .framework-btn.active { border-color: rgba(130,242,255,.62); background: linear-gradient(135deg, rgba(130,242,255,.17), rgba(143,157,255,.18)), rgba(255,255,255,.05); box-shadow: var(--shadow), var(--glow), 0 0 42px rgba(143,157,255,.14); }
-    .framework-btn.active::before { opacity: 1; }
-    .framework-btn.active::after { content: ""; position: absolute; top: 14px; right: 14px; width: 10px; height: 10px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 18px rgba(130,242,255,.95); }
-    .framework-name { position: relative; z-index: 1; display: block; color: var(--text); font-size: .93rem; line-height: 1.24; font-weight: 800; letter-spacing: -.02em; }
-    .framework-desc { position: relative; z-index: 1; display: block; margin-top: 10px; color: var(--muted); font-size: .84rem; line-height: 1.45; }
-    .framework-btn.active .framework-desc { color: #d9ecfb; }
-
-    .selected-stack { display: grid; gap: 16px; }
-    .selected-title-block { display: grid; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid rgba(201,229,255,.12); }
-    .selected-title-block p { color: var(--muted); }
-    .section-label { margin-bottom: 9px; color: var(--accent); font-size: .72rem; font-weight: 820; letter-spacing: .12em; text-transform: uppercase; }
-    .pill-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill { display: inline-flex; align-items: center; min-height: 32px; padding: 7px 10px; color: #d8fffb; border: 1px solid rgba(130,242,255,.18); border-radius: 999px; background: linear-gradient(180deg, rgba(130,242,255,.1), rgba(130,242,255,.05)), rgba(130,242,255,.04); font-size: .81rem; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
-    .stack-list { display: grid; gap: 9px; }
-    .stack-item { position: relative; padding: 11px 13px 11px 34px; color: #d9e9ef; border: 1px solid var(--border); border-radius: 13px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025)), rgba(255,255,255,.02); font-size: .9rem; }
-    .stack-item::before { content: ""; position: absolute; top: 16px; left: 14px; width: 8px; height: 8px; border: 1px solid rgba(130,242,255,.85); border-radius: 50%; background: rgba(130,242,255,.18); box-shadow: 0 0 16px rgba(130,242,255,.32); }
-
-    .disclaimer-panel { margin-top: 18px; border: 1px solid rgba(255,213,128,.22); border-radius: 22px; background: linear-gradient(135deg, rgba(255,213,128,.08), rgba(255,255,255,.03)), rgba(9,15,23,.78); box-shadow: 0 14px 36px rgba(0,0,0,.22); backdrop-filter: blur(18px); }
-    .disclaimer-inner { padding: 16px 18px; }
-    .disclaimer-label { display: inline-flex; margin-bottom: 8px; padding: 5px 10px; color: var(--warn); border: 1px solid rgba(255,213,128,.28); border-radius: 999px; background: rgba(255,213,128,.08); font-size: .7rem; font-weight: 820; letter-spacing: .11em; text-transform: uppercase; }
-    .disclaimer-text { color: var(--soft); font-size: .88rem; }
-    .disclaimer-text strong { color: var(--text); }
-
-    @media (max-width: 1280px) {
-      .workspace-grid, .framework-zone { grid-template-columns: 1fr; }
-      .framework-grid, .framework-chip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .prompt-box { min-height: 620px; }
-    }
-
-    @media (max-width: 920px) {
-      .hero-content { grid-template-columns: 1fr; }
-      .hero-visual { display: none; }
-      .framework-grid, .framework-chip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .output-header { display: grid; }
-      .selected-framework-badge { max-width: 100%; }
-    }
-
-    @media (max-width: 720px) {
-      .app-shell { padding: 12px 10px 34px; }
-      .topbar { align-items: flex-start; border-radius: 22px; }
-      .brand-sub { white-space: normal; }
-      .system-chip { display: none; }
-      .hero { padding: 14px 16px; border-radius: 24px; }
-      .panel { border-radius: 24px; }
-      .panel-inner { padding: 16px; }
-      .button-row, .sample-buttons { display: grid; grid-template-columns: 1fr; width: 100%; }
-      .btn, .btn-small { width: 100%; }
-      .field-label-row { display: grid; gap: 3px; }
-      .framework-grid, .framework-chip-grid { grid-template-columns: 1fr; }
-      .inquiry-box { min-height: 250px; }
-      .prompt-box { min-height: 520px; font-size: .86rem; }
-    }
-
-    @media (max-width: 440px) {
-      .brand-name { white-space: normal; }
-      .brand-symbol { width: 38px; height: 38px; }
-      h1 { font-size: clamp(1.45rem, 9vw, 2.1rem); }
-      .hero-copy { font-size: .9rem; }
-      .prompt-box { min-height: 470px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
-    }
-  </style>
+</style>
   <!-- Google Analytics and WeekendBrewer Tag Manager -->
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -464,10 +38,10 @@
         <div class="brand-symbol" aria-hidden="true"></div>
         <div class="brand-text">
           <div class="brand-name">Legal Prompt Framework Generator</div>
-          <div class="brand-sub">Browser-only legal AI prompt structuring tool</div>
+          <div class="brand-sub">Legal AI • Prompt design studio</div>
         </div>
       </div>
-      <div class="system-chip" aria-label="Local browser operation">Standalone browser operation</div>
+      <div class="system-chip" aria-label="Local browser operation">Prompts built locally</div>
     </header>
 
     <main>
@@ -475,10 +49,10 @@
         <div class="hero-content">
           <div>
             <div class="eyebrow">Legal AI Prompt Studio</div>
-            <h1 id="pageTitle">Build sharper legal prompts with framework-driven precision.</h1>
-            <p class="hero-copy">Start with the issue below, rotate through Florida business law samples, switch frameworks above the output, and generate a copy-ready meta prompt.</p>
+            <h1 id="pageTitle">Write better legal prompts.</h1>
+            <p class="hero-copy">Turn a legal issue into a clear, structured metaprompt using ten specialized frameworks. Then copy it into your preferred AI tool.</p><div class="hero-steps"><span><b>1</b> Enter issue</span><span><b>2</b> Pick framework</span><span><b>3</b> Copy to AI</span></div>
           </div>
-          <div class="hero-visual" aria-hidden="true"><div class="orb-core"></div></div>
+          <div class="hero-visual" aria-hidden="true"><svg viewBox="0 0 260 150" fill="none"><g stroke="#9fbcba" stroke-width=".8" opacity=".28"><path d="M8 20h244M8 50h244M8 80h244M8 110h244M8 140h244M20 8v134M60 8v134M100 8v134M140 8v134M180 8v134M220 8v134"/></g><rect x="29" y="23" width="82" height="104" rx="10" fill="#214c59" stroke="#a7c2be"/><path d="M43 45h53M43 57h43M43 69h50M43 90h39M43 102h50" stroke="#bcd3ce" stroke-width="2" stroke-linecap="round"/><path d="M114 74h35m-8-8 8 8-8 8" stroke="#e8c783" stroke-width="2.5" stroke-linecap="round"/><rect x="151" y="36" width="80" height="78" rx="10" fill="#183b49" stroke="#d6ac62" stroke-width="1.5"/><path d="m175 65-10 10 10 10m33-20 10 10-10 10m-13-23-8 26" stroke="#e8c783" stroke-width="2.5" stroke-linecap="round"/><circle cx="231" cy="28" r="12" fill="#e8c783"/><path d="m225 28 4 4 7-9" stroke="#183b49" stroke-width="2" stroke-linecap="round"/></svg></div>
         </div>
       </section>
 
@@ -491,10 +65,7 @@
               <p class="panel-copy">A random Florida law sample loads on each refresh. Use it as-is, cycle to another one, or replace it with your own issue.</p>
             </div>
 
-            <div class="button-row" aria-label="Generator actions">
-              <button id="generateBtn" class="btn btn-primary" type="button">Generate Prompt</button>
-              <button id="copyBtn" class="btn btn-secondary" type="button">Copy Output</button>
-            </div>
+
 
             <div class="field-group">
               <div class="field-label-row">
@@ -519,27 +90,28 @@
             <div class="field-group">
               <div class="field-label-row">
                 <label for="frameworkSelect">Framework</label>
-                <div class="field-hint">Dropdown, cards, and quick-switch buttons stay synchronized</div>
+                <div class="field-hint">Choose from ten frameworks</div>
               </div>
               <select id="frameworkSelect" aria-describedby="frameworkSelectHint"></select>
               <div id="frameworkSelectHint" class="sr-only">Choose the legal prompting framework to use for the generated meta prompt.</div>
             </div>
 
-            <div id="copyStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div class="output-switcher" aria-labelledby="quickSwitchHeading">
+              <div class="switcher-title" id="quickSwitchHeading">Choose a framework</div>
+              <div id="outputFrameworkButtons" class="framework-chip-grid" aria-label="Choose a framework buttons"></div>
+            </div>
+            <div class="button-row" aria-label="Generator actions"><button id="generateBtn" class="btn btn-primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/></svg>Generate Meta Prompt</button></div>
 
             <div class="info-card">
-              <h3>How the generator behaves</h3>
-              <p>The output updates immediately as you edit your inquiry, change samples, or select any of the ten frameworks. Generate Prompt refreshes the result manually. Your inquiry and generated prompt stay in your browser; analytics measure site usage, not prompt contents.</p>
+              <h3>Local prompt generation</h3>
+              <p>The prompt refreshes as you edit or switch frameworks. Your inquiry and generated text are processed in your browser; the site includes usage analytics.</p>
             </div>
           </div>
         </section>
 
         <section class="panel" aria-labelledby="outputHeading">
           <div class="panel-inner">
-            <div class="output-switcher" aria-labelledby="quickSwitchHeading">
-              <div class="switcher-title" id="quickSwitchHeading">Quick framework switch</div>
-              <div id="outputFrameworkButtons" class="framework-chip-grid" aria-label="Quick framework switch buttons"></div>
-            </div>
+
 
             <div class="output-header">
               <div class="panel-header">
@@ -547,12 +119,15 @@
                 <h2 id="outputHeading">Generated Meta Prompt</h2>
                 <p class="panel-copy">Copy-ready output always matches the selected framework and current inquiry.</p>
               </div>
-              <div class="selected-framework-badge" aria-label="Selected framework">Selected: <span id="outputFrameworkName"></span></div>
+              <button id="copyBtn" class="btn btn-primary" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg><span id="copyLabel">Copy Meta Prompt</span></button>
             </div>
 
+            <div class="selected-framework-badge" aria-label="Selected framework">Framework: <span id="outputFrameworkName"></span></div>
+            <div class="output-meta"><span class="ready-indicator">Live output</span><span id="promptCount" aria-label="Metaprompt character count"></span></div>
+            <div id="copyStatus" class="status" role="status" aria-live="polite" aria-atomic="true">Ready. Copy the metaprompt to your preferred AI.</div>
             <label for="promptOutput" class="sr-only">Generated meta prompt output</label>
             <textarea id="promptOutput" class="prompt-box" readonly aria-describedby="outputHint"></textarea>
-            <div id="outputHint" class="sr-only">Generated copy-ready meta prompt. Use the Copy Output button to copy the entire output.</div>
+            <div id="outputHint" class="sr-only">Generated copy-ready meta prompt. Use the Copy Meta Prompt button to copy the entire output.</div>
 
             <div class="info-card" style="margin-top: 16px;">
               <h3>Embedded requirement</h3>
@@ -568,7 +143,7 @@
             <div class="panel-header">
               <div class="panel-kicker">Framework library</div>
               <h2 id="frameworkHeading">Explore all 10 frameworks</h2>
-              <p class="panel-copy">Click a framework card or use the dropdown and quick-switch buttons above. All selectors remain synchronized.</p>
+              <p class="panel-copy">Learn what each framework does. Select a card to use it in the studio.</p>
             </div>
             <div id="frameworkGrid" class="framework-grid" role="list" aria-label="Prompt framework cards"></div>
           </div>
@@ -609,6 +184,7 @@
     </footer>
   </div>
 
+  <div id="feedbackToast" class="toast" aria-hidden="true"><span id="toastIcon" class="toast-icon">✓</span><div><strong id="toastTitle"></strong><small id="toastDetail"></small></div></div>
   <script>
     const sampleInquiries = [
       { label: 'Florida condominium covenant enforcement', text: 'Analyze whether a Florida condominium association may obtain injunctive relief to enforce a restrictive covenant without pleading irreparable harm, and provide a neutral assessment of any inter-district conflict.' },
@@ -767,10 +343,26 @@
       return { ok: legacyCopy(text) };
     }
 
-    function setStatus(type, message) {
+    let toastTimer, copyTimer;
+    function setStatus(type, message, title, detail) {
       const el = document.getElementById('copyStatus');
-      el.className = 'status show ' + type;
+      el.className = 'status ' + type;
       el.textContent = message;
+      if (!title) return;
+      const toast = document.getElementById('feedbackToast');
+      document.getElementById('toastIcon').textContent = type === 'warn' ? '!' : '✓';
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastDetail').textContent = detail || message;
+      toast.className = 'toast show ' + type;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.className = 'toast'; }, 3800);
+    }
+    function resetCopy() {
+      clearTimeout(copyTimer);
+      document.getElementById('copyLabel').textContent = 'Copy Meta Prompt';
+      document.getElementById('copyBtn').classList.remove('copied');
+      clearTimeout(toastTimer);
+      document.getElementById('feedbackToast').className = 'toast';
     }
 
     function escapeHtml(str) {
@@ -793,13 +385,13 @@
       document.getElementById('inquiryInput').value = state.inquiry;
       updateSampleLabel();
       generatePrompt();
-      setStatus('success', 'Sample loaded and prompt updated.');
+      setStatus('success', 'Sample loaded and metaprompt updated.', 'Sample loaded', 'The output now uses the new sample.');
     }
 
     function renderPrimaryFrameworkButtons() {
       const grid = document.getElementById('frameworkGrid');
       grid.innerHTML = frameworks.map((framework) => `
-        <button class="framework-btn ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" role="listitem" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
+        <button class="framework-btn ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
           <span class="framework-name">${escapeHtml(framework.name)}</span>
           <span class="framework-desc">${escapeHtml(framework.short)}</span>
         </button>
@@ -809,11 +401,12 @@
       });
     }
 
+    const shortNames = {rtccf:'All-purpose',gcse:'Source-grounded',irac:'IRAC / CRAC',fewshot:'Example-led',xml:'XML / Tagged',rise:'Step-by-step',react:'Verified research',raci:'Decision analysis',sotar:'Compliance review',critique:'Draft & revise'};
     function renderOutputFrameworkButtons() {
       const container = document.getElementById('outputFrameworkButtons');
       container.innerHTML = frameworks.map((framework) => `
-        <button class="framework-chip ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
-          <span class="framework-chip-name">${escapeHtml(framework.name)}</span>
+        <button aria-label="${escapeHtml(framework.name)}" class="framework-chip ${framework.id === state.selectedFramework ? 'active' : ''}" data-id="${escapeHtml(framework.id)}" type="button" aria-pressed="${framework.id === state.selectedFramework ? 'true' : 'false'}">
+          <span class="framework-chip-name" title="${escapeHtml(framework.name)}">${escapeHtml(shortNames[framework.id] || framework.name)}</span>
           <span class="framework-chip-short">${escapeHtml(framework.short)}</span>
         </button>
       `).join('');
@@ -826,8 +419,11 @@
       if (!frameworks.some(framework => framework.id === frameworkId)) return;
       state.selectedFramework = frameworkId;
       document.getElementById('frameworkSelect').value = state.selectedFramework;
-      renderPrimaryFrameworkButtons();
-      renderOutputFrameworkButtons();
+      document.querySelectorAll('.framework-btn, .framework-chip').forEach(btn => {
+        const active = btn.dataset.id === frameworkId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
       renderSelectedFramework();
       generatePrompt();
     }
@@ -851,13 +447,15 @@
     function renderOutput() {
       document.getElementById('outputFrameworkName').textContent = getActiveFramework().name;
       document.getElementById('promptOutput').value = state.generatedPrompt;
+      document.getElementById('promptCount').textContent = 'Metaprompt: ' + state.generatedPrompt.length.toLocaleString() + ' chars · Final prompt ≤ 5,000';
+      resetCopy();
     }
 
     function generatePrompt(announce = true) {
       state.inquiry = document.getElementById('inquiryInput').value;
       state.generatedPrompt = buildMetaPrompt();
       renderOutput();
-      if (announce) setStatus('success', 'Prompt generated below.');
+      if (announce) setStatus('success', 'Metaprompt generated and ready to copy.', 'Metaprompt generated', 'The output matches your selected framework.');
     }
 
     function setupInputs() {
@@ -866,13 +464,16 @@
       inquiryInput.value = state.inquiry;
       inquiryInput.addEventListener('input', () => {
         generatePrompt(false);
-        document.getElementById('copyStatus').className = 'status';
+        setStatus('', 'Metaprompt updated and ready to copy.');
       });
       updateSampleLabel();
     }
 
     function setupActions() {
-      document.getElementById('generateBtn').addEventListener('click', generatePrompt);
+      document.getElementById('generateBtn').addEventListener('click', () => {
+        generatePrompt();
+        if (window.matchMedia('(max-width: 900px)').matches) document.getElementById('outputHeading').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      });
       document.getElementById('copyBtn').addEventListener('click', async () => {
         const text = document.getElementById('promptOutput').value;
         if (!text.trim()) {
@@ -881,10 +482,16 @@
         }
         const result = await copyToClipboard(text);
         if (result.ok) {
-          setStatus('success', 'Copied.');
+          setStatus('success', 'Copied to clipboard. Paste into your preferred AI.', 'Copied to clipboard', 'Your metaprompt is ready to paste.');
+          document.getElementById('copyLabel').textContent = '✓ Copied';
+          document.getElementById('copyBtn').classList.add('copied');
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(resetCopy, 3800);
           return;
         }
-        setStatus('warn', 'Copy failed. Please copy the output manually.');
+        setStatus('warn', 'Copy failed. Select and copy the text manually.', 'Copy unavailable', 'Select the output text and copy it manually.');
+        document.getElementById('promptOutput').focus();
+        document.getElementById('promptOutput').select();
       });
       document.getElementById('previousSampleBtn').addEventListener('click', () => applySample(state.sampleIndex - 1));
       document.getElementById('nextSampleBtn').addEventListener('click', () => applySample(state.sampleIndex + 1));
